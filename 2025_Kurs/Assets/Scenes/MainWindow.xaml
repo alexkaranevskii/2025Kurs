@@ -1,0 +1,168 @@
+<Window x:Class="QuantumCoinApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Квантокоины - Система мотивации" Height="700" Width="1000">
+    
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="🎮 Квантокоины" FontSize="24" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Text="{Binding StatusMessage}" Margin="20,0,0,0" FontSize="14" 
+                      VerticalAlignment="Center" Foreground="#7F8C8D"/>
+        </StackPanel>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Students List -->
+            <GroupBox Grid.Column="0" Header="Ученики" FontWeight="Bold">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5">
+                        <Button Content="➕ Добавить" Command="{Binding AddStudentCommand}" 
+                                Padding="10,5" Background="#27AE60" Foreground="White"/>
+                    </StackPanel>
+                    
+                    <ListBox ItemsSource="{Binding StudentsView}" SelectedItem="{Binding SelectedStudent}"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#ECF0F1" Margin="2" Padding="10" CornerRadius="5">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="🪙" FontSize="12"/>
+                                            <TextBlock Text="{Binding Coins}" Margin="5,0,0,0" FontWeight="Bold"/>
+                                            <TextBlock Text="Ур." Margin="10,0,0,0" FontSize="10"/>
+                                            <TextBlock Text="{Binding Level}" FontWeight="Bold" FontSize="10"/>
+                                        </StackPanel>
+                                        <ProgressBar Value="{Binding ProgressPercentage}" Height="8" Margin="0,5,0,0"
+                                                    Background="#BDC3C7" Foreground="#3498DB"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </GroupBox>
+
+            <!-- Student Details -->
+            <GroupBox Grid.Column="2" Header="Профиль ученика" FontWeight="Bold"
+                     IsEnabled="{Binding SelectedStudent, Converter={StaticResource NullToBoolConverter}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <!-- Student Info -->
+                        <GroupBox Header="Основная информация" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBox Text="{Binding SelectedStudent.Name, UpdateSourceTrigger=PropertyChanged}"
+                                        FontSize="14" Padding="5" Margin="5"/>
+                                
+                                <Grid Margin="5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <Border Grid.Column="0" Background="#E8F6F3" Padding="10" Margin="5" CornerRadius="5">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="🪙 Квантокоины" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding SelectedStudent.Coins}" FontSize="20" 
+                                                      FontWeight="Bold" HorizontalAlignment="Center" Foreground="#16A085"/>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <Border Grid.Column="1" Background="#EAF2F8" Padding="10" Margin="5" CornerRadius="5">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="📊 Уровень" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding SelectedStudent.Level}" FontSize="20" 
+                                                      FontWeight="Bold" HorizontalAlignment="Center" Foreground="#2980B9"/>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <Border Grid.Column="2" Background="#FEF9E7" Padding="10" Margin="5" CornerRadius="5">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="⭐ Опыт" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding SelectedStudent.Experience, StringFormat={}{0:F1}}" 
+                                                      FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#F39C12"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- Quick Actions -->
+                        <GroupBox Header="Быстрые действия" Margin="0,0,0,10">
+                            <WrapPanel Margin="5">
+                                <Button Content="➕ +10" Command="{Binding AddCoinsCommand}" CommandParameter="10"
+                                       Margin="5" Padding="15,8" Background="#27AE60" Foreground="White"/>
+                                <Button Content="➕ +25" Command="{Binding AddCoinsCommand}" CommandParameter="25"
+                                       Margin="5" Padding="15,8" Background="#27AE60" Foreground="White"/>
+                                <Button Content="➖ -10" Command="{Binding RemoveCoinsCommand}" CommandParameter="10"
+                                       Margin="5" Padding="15,8" Background="#E74C3C" Foreground="White"/>
+                                <Button Content="🎯 Достижения" Command="{Binding AddAchievementCommand}"
+                                       Margin="5" Padding="15,8" Background="#9B59B6" Foreground="White"/>
+                            </WrapPanel>
+                        </GroupBox>
+
+                        <!-- Achievements -->
+                        <GroupBox Header="🎯 Достижения" Margin="0,0,0,10">
+                            <ItemsControl ItemsSource="{Binding SelectedStudent.Achievements}" Margin="5">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#F8F9FA" Margin="5" Padding="10" CornerRadius="10"
+                                               BorderBrush="#DEE2E6" BorderThickness="1" Width="180">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Icon}" FontSize="20" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="10" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding CoinReward, StringFormat={}+{0} 🪙}" 
+                                                          Foreground="#27AE60" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </GroupBox>
+
+                        <!-- Transaction History -->
+                        <GroupBox Header="📋 История операций">
+                            <DataGrid ItemsSource="{Binding SelectedStudent.TransactionHistory}" AutoGenerateColumns="False"
+                                     CanUserAddRows="False" Margin="5" MaxHeight="200">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Дата" Binding="{Binding Timestamp, StringFormat={}{0:dd.MM.yy HH:mm}}"/>
+                                    <DataGridTextColumn Header="Тип" Binding="{Binding Type}"/>
+                                    <DataGridTextColumn Header="Сумма" Binding="{Binding Amount}"/>
+                                    <DataGridTextColumn Header="Причина" Binding="{Binding Reason}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </GroupBox>
+        </Grid>
+
+        <!-- Footer -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <ProgressBar IsIndeterminate="{Binding IsLoading}" Width="100" Height="10" Margin="0,0,10,0"
+                        Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            <Button Content="💾 Сохранить данные" Command="{Binding SaveDataCommand}" 
+                   Padding="15,8" Background="#3498DB" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>
