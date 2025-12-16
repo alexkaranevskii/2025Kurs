@@ -59,7 +59,18 @@ public class Lenny : Creature
 
     internal void Interact()
     {
-        _interactionCheck.Check();
+        // _interactionCheck.Check();
+        var size = Physics2D.OverlapCircleNonAlloc(transform.position, _interactionRadius,
+             _interactionResult, _interactionLayer);
+
+        for (int i = 0; i < size; i++)
+        {
+            var interactable = _interactionResult[i].GetComponent<InteractableComponent>();
+            if (interactable != null)
+            {
+                interactable.Interact();
+            }
+        }
 
     }
 

@@ -1,4 +1,4 @@
-using System.Collections;
+п»їusing System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -10,7 +10,8 @@ public class Creature : MonoBehaviour
     [SerializeField] protected float _speed;
     [SerializeField] private float _jumpSpeed;
     [SerializeField] private int _damageVelocity;
-  
+    [SerializeField] private int _damageForEnemy;
+
     [SerializeField] private float _damageJumpSpeed;
 
     [Header("Checker")]
@@ -22,6 +23,9 @@ public class Creature : MonoBehaviour
 
     [Header("Spawn")]
     [SerializeField] private SpawnListComponent _particles;
+
+    protected Collider2D[] _interactionResult = new Collider2D[1];
+    [SerializeField] protected LayerMask _interactionLayer;
 
 
     protected Rigidbody2D Rigidbody;
@@ -66,21 +70,21 @@ public class Creature : MonoBehaviour
         Rigidbody.velocity = new Vector2(Direction.x * _speed, Rigidbody.velocity.y);
         var isJumping = Direction.y > 0;
 
-        // если нажата клавиша прыжок
+        // РµСЃР»Рё РЅР°Р¶Р°С‚Р° РєР»Р°РІРёС€Р° РїСЂС‹Р¶РѕРє
         if (isJumping)
         {
-            // если герой на земле
+            // РµСЃР»Рё РіРµСЂРѕР№ РЅР° Р·РµРјР»Рµ
             if (_isGrounded && Rigidbody.velocity.y <= 0)
             {
-                // то прыгаем
+                // С‚Рѕ РїСЂС‹РіР°РµРј
                 Rigidbody.AddForce(Vector2.up * _jumpSpeed, ForceMode2D.Impulse);
                 //  Sounds.Play("Jump");
             }
         }
-        // если клавиша прыжок не нажата и скорость движения больше нуля
+        // РµСЃР»Рё РєР»Р°РІРёС€Р° РїСЂС‹Р¶РѕРє РЅРµ РЅР°Р¶Р°С‚Р° Рё СЃРєРѕСЂРѕСЃС‚СЊ РґРІРёР¶РµРЅРёСЏ Р±РѕР»СЊС€Рµ РЅСѓР»СЏ
         else if (Rigidbody.velocity.y > 0)
         {
-            // скорость по x прежняя, а по y уменьшаем в два раза. 
+            // СЃРєРѕСЂРѕСЃС‚СЊ РїРѕ x РїСЂРµР¶РЅСЏСЏ, Р° РїРѕ y СѓРјРµРЅСЊС€Р°РµРј РІ РґРІР° СЂР°Р·Р°. 
             Rigidbody.velocity = new Vector2(Rigidbody.velocity.x, Rigidbody.velocity.y * 0.5f);
 
         }
@@ -121,6 +125,19 @@ public class Creature : MonoBehaviour
 
     public void OnAttack()
     {
-        _attackRange.Check(); 
+        //_attackRange.Check(); 
+        // _attackRange.Check();
+        var gos = _attackRange.GetObjectsInRange();
+        foreach (var go in gos)
+        {
+            var hp = go.GetComponent<HealthComponent>();
+
+            // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Enemy
+            if (hp != null && go.CompareTag("Enemy"))
+            {
+                // пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+                hp.ModifyHealth(_damageForEnemy);
+            }
+        }
     }
 }
